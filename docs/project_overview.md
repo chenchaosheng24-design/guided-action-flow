@@ -27,9 +27,11 @@ Can a learned action-chunk critic guide SmolVLA's flow sampler toward higher-ret
 The first evidence should come from these comparisons:
 
 1. Base SmolVLA.
-2. Base SmolVLA plus `best-of-N` critic reranking.
-3. Base SmolVLA plus final action-chunk gradient refinement.
-4. Base SmolVLA plus in-loop Q-guided flow sampling.
+2. Base SmolVLA plus in-loop vanilla QGF.
+3. Base SmolVLA plus critic ensemble and adaptive disagreement gate.
+4. Base SmolVLA plus task-description conditioned QGF.
+
+Action reranking is intentionally out of scope for the current project track.
 
 ## What This Project Is Not
 
@@ -73,4 +75,3 @@ and the exact upstream commits are recorded.
 ```
 
 Only after that should we train the critic and enable guidance.
-
