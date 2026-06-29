@@ -27,7 +27,7 @@ Start with one LIBERO task and keep the first loop intentionally small.
 Before using gradients, validate that the critic ranks actions correctly:
 
 - correlation between predicted `Q` and rollout return
-- `best-of-N` action chunk reranking
+- value separation between successful and failed rollout action chunks
 - ensemble disagreement
 - nearest-neighbor distance to collected action chunks
 
@@ -35,8 +35,7 @@ Before using gradients, validate that the critic ranks actions correctly:
 
 Enable guidance in this order:
 
-1. final action-chunk gradient refinement
-2. small-weight in-loop QGF
-3. guidance-weight sweep
-4. ensemble-disagreement gating
-
+1. small-weight in-loop QGF
+2. guidance-weight sweep
+3. gradient clipping sweep
+4. ensemble-disagreement or OOD gating

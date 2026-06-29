@@ -17,6 +17,7 @@ obs_features, action_t, time_t, flow_velocity -> guided_velocity
 ```
 
 The sign and time convention must be verified against the installed SmolVLA sampler before enabling full in-loop guidance. Some flow policies use `t=0 noise -> t=1 action`; others implement the loop with a reversed time variable.
+For the current pinned SmolVLA checkout, the verified reverse-time convention and QGF sign are recorded in `docs/qgf_smolvla_design.md`.
 
 ## Critic
 
@@ -39,4 +40,3 @@ LIBERO is wrapped behind `BenchmarkEnvAdapter`. The adapter owns:
 - success extraction from `info`
 
 Reward code should consume normalized transition data rather than raw LIBERO internals where possible.
-

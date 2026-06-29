@@ -17,11 +17,13 @@ Expected checkouts:
 - `third_party/lerobot`
 - `third_party/LIBERO`
 
-After the first working run, pin exact commits here:
+Pinned commits used by the current local runs:
 
 ```text
-lerobot: TODO
-LIBERO: TODO
+lerobot: 6a788fbdb02cabfae60f7408636945df0b1eafa0
+LIBERO: 8f1084e3132a39270c3a13ebe37270a43ece2a01
+LIBERO-plus: 4976dc30028e805ff8094b55501d532c48fec182
+LIBERO-PRO: eafdb809426b13153aa1e4c42d6601844217dfec
 ```
 
 ## Python Environment

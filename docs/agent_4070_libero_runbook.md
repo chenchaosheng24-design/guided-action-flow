@@ -196,7 +196,9 @@ with verified values only.
 
 ## 8. First Smoke Test
 
-The first smoke test should use a dummy policy or one base SmolVLA action chunk and only one LIBERO task.
+The first smoke test can use a dummy policy or one base SmolVLA action chunk and
+only one LIBERO task to verify environment wiring. Reported QGF experiments
+should use real SmolVLA rollouts, not dummy actions.
 
 Required output:
 
@@ -216,9 +218,9 @@ Run in this order:
 1. Base SmolVLA deterministic evaluation.
 2. Base SmolVLA rollout collection.
 3. Action-chunk critic training from collected rollouts.
-4. `best-of-N` critic reranking.
-5. Final action-chunk gradient refinement.
-6. In-loop Q-guided flow sampling.
+4. In-loop vanilla QGF.
+5. Critic ensemble and adaptive disagreement gate.
+6. Multi-task or task-description conditioned QGF.
 
 Abort QGF if the critic cannot rank held-out action chunks better than random.
 
