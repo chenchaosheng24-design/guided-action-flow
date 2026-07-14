@@ -45,6 +45,8 @@ def build_action_chunk_dataset(
     gamma: float = 0.99,
     obs_key: str = "state",
     action_key: str = "action_policy",
+    obs_source: str = "state",
+    visual_key: str = "visual_features",
     task_feature_source: str = "none",
     task_feature_dim: int = 0,
     task_feature_key: str = "task_features",
@@ -57,6 +59,11 @@ def build_action_chunk_dataset(
         raise ValueError("action_horizon must be >= 1.")
     if stride < 1:
         raise ValueError("stride must be >= 1.")
+    if obs_source not in {"state", "visual", "state+visual", "visual_tokens"}:
+        raise ValueError(
+            "obs_source must be one of {'state', 'visual', 'state+visual', "
+            f"'visual_tokens'}}, got {obs_source!r}."
+        )
     if task_feature_source not in {"none", "tokens", "episode", "vlm_hidden"}:
         raise ValueError(
             "task_feature_source must be one of "
@@ -67,6 +74,7 @@ def build_action_chunk_dataset(
         raise ValueError("task_feature_dim must be >= 1 when task features are enabled.")
 
     obs_features = []
+    proprio_list = []
     action_chunks = []
     targets = []
     episode_indices = []
@@ -77,6 +85,19 @@ def build_action_chunk_dataset(
         states = _as_2d_tensor(episode[obs_key], name=obs_key)
         actions = _as_2d_tensor(episode[action_key], name=action_key)
         successes = torch.as_tensor(episode["success"], dtype=torch.bool).flatten()
+        visuals = None
+        if obs_source in {"visual", "state+visual", "visual_tokens"}:
+            if visual_key not in episode:
+                raise ValueError(
+                    f"Episodes must contain {visual_key!r} when obs_source={obs_source!r}. "
+                    "Re-collect rollouts with --store-visual-features."
+                )
+            visuals = _as_2d_tensor(episode[visual_key], name=visual_key)
+            if visuals.shape[0] != states.shape[0]:
+                raise ValueError(
+                    f"{visual_key} and {obs_key} must have the same first dimension, "
+                    f"got {visuals.shape[0]} and {states.shape[0]}."
+                )
         episode_task_features = None
         if task_feature_source == "tokens":
             if "task_tokens" not in episode or "task_attention_mask" not in episode:
@@ -109,7 +130,16 @@ def build_action_chunk_dataset(
 
         returns = success_to_go_targets(successes, gamma=gamma)
         for start in range(0, actions.shape[0] - action_horizon + 1, stride):
-            obs_features.append(states[start])
+            if obs_source == "state":
+                obs_features.append(states[start])
+            elif obs_source in {"visual", "visual_tokens"}:
+                # visual_tokens stores the un-pooled spatial tokens flat; the
+                # transformer critic reshapes them. Same obs path as 'visual',
+                # only the critic differs. Do NOT concat state here.
+                obs_features.append(visuals[start])
+            else:
+                obs_features.append(torch.cat([states[start], visuals[start]], dim=-1))
+            proprio_list.append(states[start])
             action_chunks.append(actions[start : start + action_horizon])
             targets.append(returns[start])
             episode_indices.append(episode_index)
@@ -124,6 +154,7 @@ def build_action_chunk_dataset(
 
     dataset = {
         "obs_features": torch.stack(obs_features),
+        "proprio": torch.stack(proprio_list),
         "action_chunks": torch.stack(action_chunks),
         "targets": torch.stack(targets).float(),
         "episode_indices": torch.tensor(episode_indices, dtype=torch.long),

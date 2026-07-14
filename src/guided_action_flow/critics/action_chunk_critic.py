@@ -12,15 +12,18 @@ class ActionChunkCriticConfig:
     task_feature_dim: int = 0
     hidden_dim: int = 512
     depth: int = 3
+    input_layernorm: bool = False
 
 
-def build_mlp(input_dim: int, hidden_dim: int, depth: int):
+def build_mlp(input_dim: int, hidden_dim: int, depth: int, input_layernorm: bool = False):
     import torch.nn as nn
 
     if depth < 1:
         raise ValueError("depth must be >= 1")
 
     layers: list[nn.Module] = []
+    if input_layernorm:
+        layers.append(nn.LayerNorm(input_dim))
     current_dim = input_dim
     for _ in range(depth):
         layers.append(nn.Linear(current_dim, hidden_dim))
@@ -43,7 +46,12 @@ class ActionChunkCritic:
             + config.task_feature_dim
             + config.action_dim * config.action_horizon
         )
-        self.module = build_mlp(input_dim, config.hidden_dim, config.depth)
+        self.module = build_mlp(
+            input_dim,
+            config.hidden_dim,
+            config.depth,
+            input_layernorm=config.input_layernorm,
+        )
         if not isinstance(self.module, nn.Module):
             raise TypeError("critic module must be a torch.nn.Module")
 
